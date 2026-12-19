@@ -24,12 +24,17 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          SDKMANAGER="$(dirname "$ANDROID_HOME")/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" || true
-          fi
-          ls "$ANDROID_HOME/platforms/android-35/android.jar"
-          ls "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          for CAND in "$(command -v sdkmanager || true)" \
+                      "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+                      "$(dirname "$SDK")/cmdline-tools/latest/bin/sdkmanager"; do
+            if [ -n "$CAND" ] && [ -x "$CAND" ]; then
+              yes | "$CAND" "platforms;android-35" "build-tools;35.0.0" || true
+              break
+            fi
+          done
+          ls "$SDK/platforms/android-35/android.jar"
+          ls "$SDK/build-tools/35.0.0/aapt2"
 
       - name: Run JVM checks for all six apps
         run: bash check-all.sh
